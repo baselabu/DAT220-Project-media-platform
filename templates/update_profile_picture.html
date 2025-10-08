@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Oppdater profilbilde - Intagram{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="mb-0">Oppdater profilbilde</h2>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <img src="{{ session.profile_picture or 'https://via.placeholder.com/150' }}"
+                        alt="{{ session.username }}" class="profile-picture-lg mb-3">
+                    <p class="text-muted">Nåværende profilbilde</p>
+                </div>
+
+                <form method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="profile_picture" class="form-label">Velg nytt profilbilde</label>
+                        <input type="file" class="form-control" id="profile_picture" name="profile_picture"
+                            accept="image/*" required>
+                        <div class="form-text">Tillatte filtyper: PNG, JPG, JPEG, GIF. Maksimal filstørrelse: 5 MB.
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('profile', username=session.username) }}"
+                            class="btn btn-outline-secondary">Avbryt</a>
+                        <button type="submit" class="btn btn-primary">Last opp</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Forhåndsvisning av bilde før opplasting
+    document.getElementById('profile_picture').addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = document.querySelector('.profile-picture-lg');
+                img.src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Hjem - Intagram{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2 class="mb-4">Siste innlegg</h2>
+
+        {% if posts %}
+        {% for post in posts %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">{{ post.username }}</h5>
+                <small class="text-muted">{{ post.created_at }}</small>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ post.content }}</p>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <span>{{ post.like_count or 0 }} likes</span>
+                        <span class="ms-3">{{ post.comment_count or 0 }} kommentarer</span>
+                    </div>
+                    <a href="{{ url_for('view_post', post_id=post.post_id) }}"
+                        class="btn btn-sm btn-outline-primary">Vis innlegg</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="alert alert-info">
+            Ingen innlegg å vise. Følg flere brukere eller opprett ditt eget innlegg!
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Velkommen, {{ session.username }}!</h5>
+            </div>
+            <div class="card-body">
+                <p>Hva skjer i dag?</p>
+                <a href="{{ url_for('new_post') }}" class="btn btn-primary w-100">Opprett nytt innlegg</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

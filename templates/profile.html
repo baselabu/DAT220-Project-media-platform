@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}{{ user.username }} - Intagram{% endblock %}
+
+{% block content %}
+<div class="profile-header">
+    <div class="row">
+        <div class="col-md-3 text-center">
+            <img src="{{ user.profile_picture or 'https://via.placeholder.com/150' }}" alt="{{ user.username }}"
+                class="profile-picture-lg mb-3">
+        </div>
+        <div class="col-md-9">
+            <h2>{{ user.full_name }}</h2>
+            <h5 class="text-muted">@{{ user.username }}</h5>
+
+            {% if user.bio %}
+            <p>{{ user.bio }}</p>
+            {% endif %}
+
+            <div class="d-flex mb-3">
+                <div class="me-4">
+                    <strong>{{ stats.post_count }}</strong> innlegg
+                </div>
+                <div class="me-4">
+                    <strong>{{ stats.follower_count }}</strong> følgere
+                </div>
+                <div>
+                    <strong>{{ stats.following_count }}</strong> følger
+                </div>
+            </div>
+
+            {% if session.user_id and session.user_id != user.user_id %}
+            <form action="{{ url_for('follow_user', user_id=user.user_id) }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn {% if is_following %}btn-secondary{% else %}btn-primary{% endif %}">
+                    {% if is_following %}Følger{% else %}Følg{% endif %}
+                </button>
+            </form>
+            {% elif session.user_id == user.user_id %}
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('update_profile_picture') }}" class="btn btn-outline-primary">Rediger
+                    profilbilde</a>
+                <a href="{{ url_for('delete_account') }}" class="btn btn-outline-danger">Slett konto</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4>Innlegg</h4>
+            </div>
+            <div class="card-body">
+                {% if posts %}
+                {% for post in posts %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <p class="card-text">{{ post.content }}</p>
+                        {% if post.image_url %}
+                        <img src="{{ post.image_url }}" alt="Innleggsbilde" class="img-fluid post-image mb-3">
+                        {% endif %}
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span><i class="fas fa-thumbs-up"></i> {{ post.like_count or 0 }}</span>
+                                <span class="ms-3"><i class="fas fa-comment"></i> {{ post.comment_count or 0 }}</span>
+                            </div>
+                            <small class="text-muted">{{ post.created_at }}</small>
+                        </div>
+                        <div class="mt-2">
+                            <a href="{{ url_for('view_post', post_id=post.post_id) }}"
+                                class="btn btn-sm btn-outline-primary">Vis innlegg</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted">Ingen innlegg å vise.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4>Interesser</h4>
+            </div>
+            <div class="card-body">
+                {% if interests %}
+                {% for interest in interests %}
+                <span class="badge interest-badge">{{ interest.name }}</span>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted">Ingen interesser å vise.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if session.user_id and session.user_id == user.user_id %}
+        <div class="card">
+            <div class="card-header">
+                <h4>Administrer profil</h4>
+            </div>
+            <div class="list-group list-group-flush">
+                <a href="{{ url_for('update_profile_picture') }}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-camera me-2"></i> Endre profilbilde
+                </a>
+                <a href="{{ url_for('interests') }}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-tags me-2"></i> Rediger interesser
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

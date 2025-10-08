@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Mine interesser - Intagram{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="mb-0">Mine interesser</h2>
+            </div>
+            <div class="card-body">
+                <p class="mb-4">Velg interesser som representerer deg. Dette hjelper oss å foreslå relevant innhold og
+                    koble deg med likesinnede brukere.</p>
+
+                <form action="{{ url_for('update_interests') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="row">
+                        {% for interest in all_interests %}
+                        <div class="col-md-4 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="interests"
+                                    value="{{ interest.interest_id }}" id="interest-{{ interest.interest_id }}" {% if
+                                    interest.interest_id in user_interest_ids %}checked{% endif %}>
+                                <label class="form-check-label" for="interest-{{ interest.interest_id }}">
+                                    {{ interest.name }}
+                                </label>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{{ url_for('profile', username=session.username) }}"
+                            class="btn btn-outline-secondary">Avbryt</a>
+                        <button type="submit" class="btn btn-primary">Lagre interesser</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
